@@ -11,7 +11,7 @@ new class extends Component {
     public function mount($id)
     {
         $this->student = Student::find($id);
-        $this->letter = Letter::find(5);
+        $this->letter = Letter::where('name', 'Completion Certificate')->firstOrFail();
     }
 
     public function sendCompletionCertificate()

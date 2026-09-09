@@ -8,24 +8,28 @@ use App\Models\Seminar;
 use App\Models\Student;
 use App\Traits\PDF_forms;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Mpdf\Mpdf;
 
 class EnrollmentPacket extends Mailable
 {
-    use Queueable, SerializesModels, PDF_forms;
+    use PDF_forms, Queueable, SerializesModels;
 
     public Seminar $seminar;
+
     public Student $student;
+
     public $contract;
+
     public $medform;
+
     public $statement;
+
     public $message;
+
     /**
      * Create a new message instance.
      */
@@ -37,18 +41,17 @@ class EnrollmentPacket extends Mailable
         $this->medform = $this->med_form($this->student)->Output('', 'S');
         $this->statement = $this->account_statement($this->student)->Output('', 'S');
 
-        switch ($student->type)
-        {
+        switch ($student->type) {
             case StudentTypes::COURSE_A:
             case StudentTypes::COURSE_B:
             case StudentTypes::COURSE_C:
-                $this->message = Letter::find(2)->body;
+                $this->message = Letter::where('name', 'Beginner Class Enrollment')->firstOrFail()->body;
                 $this->message = str_replace('?name?', $student->display_name, $this->message);
                 $this->message = str_replace('?title?', $this->seminar->display_title, $this->message);
                 break;
             case StudentTypes::POINT_REDUCTION:
             case StudentTypes::DIP:
-                $this->message = Letter::find(4)->body;
+                $this->message = Letter::where('name', 'Point Reduction Enrollment')->firstOrFail()->body;
                 $this->message = str_replace('?title?', $seminar->display_title, $this->message);
                 break;
         }
@@ -80,14 +83,14 @@ class EnrollmentPacket extends Mailable
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {
         return [
-            Attachment::fromData(fn () => $this->contract, $this->student->id . '-Contract.pdf')->withMime('application/pdf'),
-            Attachment::fromData(fn () => $this->medform, $this->student->id . '-MedForm.pdf')->withMime('application/pdf'),
-            Attachment::fromData(fn () => $this->statement, $this->student->id . '-AccountStatement.pdf')->withMime('application/pdf'),
+            Attachment::fromData(fn () => $this->contract, $this->student->id.'-Contract.pdf')->withMime('application/pdf'),
+            Attachment::fromData(fn () => $this->medform, $this->student->id.'-MedForm.pdf')->withMime('application/pdf'),
+            Attachment::fromData(fn () => $this->statement, $this->student->id.'-AccountStatement.pdf')->withMime('application/pdf'),
         ];
     }
 }

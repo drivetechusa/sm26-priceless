@@ -19,7 +19,7 @@ class MigrateLegacyTypes extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Migrate legacy student type strings to current StudentTypes enum values';
 
     /**
      * Execute the console command.
@@ -27,21 +27,19 @@ class MigrateLegacyTypes extends Command
     public function handle()
     {
         $mappings = [
-            'Teen A' => 'Course A',
-            'Teen B' => 'Course B',
-            'Teen C' => 'Course C',
-            'les x les' => 'LXL',
-            'in-car' => 'LXL',
-            'incar' => 'LXL',
-            '4pt' => 'Point Reduction',
-            'Beginner A' => 'Course A',
+            'Teen A' => 'Beginner Basic',
+            'Teen B' => 'Beginner Plus',
+            'Teen C' => 'Beginner Premium',
+            'Beginner A' => 'Beginner Basic',
+            'teen' => 'Beginner Basic',
+            'Teen' => 'Beginner Basic',
+            'TEEN' => 'Beginner Basic',
+            'les x les' => 'LxL',
             'LXL' => 'LxL',
+            'in-car' => 'In-Car',
+            'incar' => 'In-Car',
+            '4pt' => 'Point Reduction',
             'HND Hand' => 'LADS Hand',
-            'teen' => 'Course A',
-            'Teen' => 'Course A',
-            'TEEN' => 'Course A'
-
-            // ... other mappings
         ];
 
         foreach ($mappings as $old => $new) {
