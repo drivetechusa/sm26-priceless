@@ -1,0 +1,888 @@
+<title>Enrollment API</title>
+<style>
+  :root {
+    --ink: #1b222c;
+    --ink-soft: #333c48;
+    --paper: #f5f3ee;
+    --surface: #ffffff;
+    --surface-2: #eeece4;
+    --line: #dad5c8;
+    --line-strong: #c7c1b1;
+    --muted: #5b6472;
+
+    --accent: #a86a00;
+    --accent-ink: #6b4400;
+    --accent-soft: #fbecc9;
+    --accent-line: #e3c07a;
+
+    --get: #2b5f73;
+    --get-soft: #e4eef0;
+    --get-line: #b9d4dc;
+
+    --post: #a6480a;
+    --post-soft: #f8e7dc;
+    --post-line: #e3b592;
+
+    --danger-ink: #8a3324;
+    --danger-soft: #f7e6e0;
+
+    --code-bg: #1b222c;
+    --code-text: #ecebe6;
+    --code-muted: #98a2ad;
+    --code-line: #333c48;
+    --code-key: #f0ae3c;
+    --code-str: #9fd6b0;
+
+    --shadow: 0 1px 2px rgba(27, 34, 44, 0.06), 0 6px 20px rgba(27, 34, 44, 0.05);
+    --font-display: "Archivo", "Arial Narrow", sans-serif;
+    --font-body: "Public Sans", -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eceae3;
+      --ink-soft: #c7cad0;
+      --paper: #12161b;
+      --surface: #1b2129;
+      --surface-2: #222a33;
+      --line: #2e363f;
+      --line-strong: #3c4650;
+      --muted: #99a2ac;
+
+      --accent: #f0ae3c;
+      --accent-ink: #2a1c02;
+      --accent-soft: #3a2c10;
+      --accent-line: #5c4718;
+
+      --get: #8fc4d8;
+      --get-soft: #1b2b31;
+      --get-line: #2c4650;
+
+      --post: #e79459;
+      --post-soft: #34241a;
+      --post-line: #56392a;
+
+      --danger-ink: #e5a495;
+      --danger-soft: #33211c;
+
+      --code-bg: #0c0f13;
+      --code-text: #e7e5df;
+      --code-muted: #838d98;
+      --code-line: #262d35;
+      --code-key: #f0ae3c;
+      --code-str: #9fd6b0;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #eceae3;
+    --ink-soft: #c7cad0;
+    --paper: #12161b;
+    --surface: #1b2129;
+    --surface-2: #222a33;
+    --line: #2e363f;
+    --line-strong: #3c4650;
+    --muted: #99a2ac;
+
+    --accent: #f0ae3c;
+    --accent-ink: #2a1c02;
+    --accent-soft: #3a2c10;
+    --accent-line: #5c4718;
+
+    --get: #8fc4d8;
+    --get-soft: #1b2b31;
+    --get-line: #2c4650;
+
+    --post: #e79459;
+    --post-soft: #34241a;
+    --post-line: #56392a;
+
+    --danger-ink: #e5a495;
+    --danger-soft: #33211c;
+
+    --code-bg: #0c0f13;
+    --code-text: #e7e5df;
+    --code-muted: #838d98;
+    --code-line: #262d35;
+    --code-key: #f0ae3c;
+    --code-str: #9fd6b0;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; color: var(--ink); }
+  h1 { font-weight: 800; }
+  h2 { font-weight: 700; }
+  h3 { font-weight: 700; }
+
+  a { color: var(--accent-ink); }
+  :root[data-theme="dark"] a, @media (prefers-color-scheme: dark) { }
+  a:focus-visible, button:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  code, pre, .mono { font-family: var(--font-mono); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- Shell layout ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 760px);
+    justify-content: center;
+    gap: 56px;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+  }
+
+  .main { min-width: 0; }
+
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 20px 16px 72px; }
+    .sidebar { display: none; }
+    .mobile-jump { display: block !important; }
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .sidebar-group { margin-bottom: 22px; }
+  .sidebar-group .eyebrow { display: block; margin-bottom: 8px; }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    padding: 5px 0;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    margin-left: -11px;
+  }
+  .sidebar a:hover { color: var(--ink); }
+  .sidebar a.active { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+  .sidebar .verb {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.5;
+  }
+  .verb-get { background: var(--get-soft); color: var(--get); }
+  .verb-post { background: var(--post-soft); color: var(--post); }
+
+  .mobile-jump { display: none; margin-bottom: 28px; }
+  .mobile-jump select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead { max-width: 760px; margin: 0 0 48px; }
+  .masthead h1 { font-size: 34px; margin: 10px 0 12px; }
+  .masthead .lede { color: var(--muted); font-size: 16px; max-width: 58ch; margin: 0 0 24px; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .pill b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Content column ---------- */
+  .content { min-width: 0; }
+
+  .lane-divider {
+    border: none;
+    border-top: 3px dashed var(--line-strong);
+    margin: 44px 0 36px;
+    opacity: 0.8;
+  }
+
+  section.doc-block { margin-bottom: 40px; scroll-margin-top: 24px; }
+  section.doc-block h2 { font-size: 21px; margin: 0 0 12px; }
+  section.doc-block > p { color: var(--ink-soft); margin: 0 0 16px; max-width: 62ch; }
+
+  .group-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 20px;
+    scroll-margin-top: 24px;
+  }
+  .group-heading h2 { font-size: 22px; margin: 0; }
+  .ability-chip {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .ability-read { background: var(--get-soft); color: var(--get); border: 1px solid var(--get-line); }
+  .ability-enroll { background: var(--post-soft); color: var(--post); border: 1px solid var(--post-line); }
+
+  /* ---------- Endpoint plate ---------- */
+  .plate {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 22px 24px 24px;
+    margin-bottom: 20px;
+    scroll-margin-top: 24px;
+  }
+
+  .plate-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .verb-badge {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+  .verb-badge.get { background: var(--get-soft); color: var(--get); }
+  .verb-badge.post { background: var(--post-soft); color: var(--post); }
+
+  .plate-path {
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .plate-path .base { color: var(--muted); font-weight: 400; }
+
+  .plate p.desc { color: var(--ink-soft); margin: 6px 0 16px; max-width: 60ch; }
+
+  h4.sub {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+  h4.sub:first-of-type { margin-top: 4px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td code, th code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .req-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--post);
+    background: var(--post-soft);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ---------- Code blocks ---------- */
+  .code-block { position: relative; margin: 4px 0 16px; }
+  .code-block pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 0;
+    border: 1px solid var(--code-line);
+  }
+  .code-block .lang {
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--code-muted);
+  }
+  .code-block pre { padding-top: 30px; }
+  .code-block .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--code-muted);
+    background: transparent;
+    border: 1px solid var(--code-line);
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  .code-block .copy-btn:hover { color: var(--code-text); border-color: var(--code-muted); }
+  .k { color: var(--code-key); }
+  .s { color: var(--code-str); }
+  .c { color: var(--code-muted); }
+
+  /* ---------- Stat tiles ---------- */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .stat-tile .num {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-tile .num span { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .stat-tile .label { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+  /* ---------- Callout ---------- */
+  .callout {
+    display: flex;
+    gap: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 4px 0 18px;
+    font-size: 13.5px;
+    color: var(--accent-ink);
+  }
+  .callout .mark { font-family: var(--font-mono); font-weight: 700; }
+
+  footer.doc-footer {
+    max-width: 760px;
+    margin: 8px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+
+<div class="shell">
+
+  <nav class="sidebar" aria-label="On this page">
+    <div class="sidebar-group">
+      <span class="eyebrow">Start here</span>
+      <a href="#quickstart" data-nav>Quickstart</a>
+      <a href="#auth" data-nav>Authentication</a>
+      <a href="#errors" data-nav>Errors</a>
+      <a href="#rate-limits" data-nav>Rate limits</a>
+    </div>
+    <div class="sidebar-group">
+      <span class="eyebrow">Read &middot; ability <code style="background:none;padding:0;">read</code></span>
+      <a href="#course-types" data-nav><span class="verb verb-get">GET</span> Course types</a>
+      <a href="#classrooms" data-nav><span class="verb verb-get">GET</span> Classrooms</a>
+      <a href="#seminars" data-nav><span class="verb verb-get">GET</span> Seminars</a>
+      <a href="#pickup-locations" data-nav><span class="verb verb-get">GET</span> Pickup locations</a>
+      <a href="#zipcodes" data-nav><span class="verb verb-get">GET</span> Zip codes</a>
+    </div>
+    <div class="sidebar-group">
+      <span class="eyebrow">Write &middot; ability <code style="background:none;padding:0;">enroll</code></span>
+      <a href="#enrollments" data-nav><span class="verb verb-post">POST</span> Enrollments</a>
+    </div>
+  </nav>
+
+  <div class="main">
+  <div class="mobile-jump">
+    <select id="jumpSelect" aria-label="Jump to section">
+      <option value="#quickstart">Quickstart</option>
+      <option value="#auth">Authentication</option>
+      <option value="#errors">Errors</option>
+      <option value="#rate-limits">Rate limits</option>
+      <option value="#course-types">GET &middot; Course types</option>
+      <option value="#classrooms">GET &middot; Classrooms</option>
+      <option value="#seminars">GET &middot; Seminars</option>
+      <option value="#pickup-locations">GET &middot; Pickup locations</option>
+      <option value="#zipcodes">GET &middot; Zip codes</option>
+      <option value="#enrollments">POST &middot; Enrollments</option>
+    </select>
+  </div>
+
+  <div class="masthead">
+    <span class="eyebrow">Public API &middot; v1</span>
+    <h1>Enrollment API</h1>
+    <p class="lede">Read course, schedule and pricing data, and submit new student enrollments from your own website — without staff-level access to the school's admin system.</p>
+    <div class="meta-row">
+      <span class="pill">Base URL &nbsp;<b>https://&lt;your-instance-domain&gt;/api/v1</b></span>
+      <span class="pill">Format &nbsp;<b>JSON</b></span>
+      <span class="pill">Auth &nbsp;<b>Bearer token</b></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <section class="doc-block" id="quickstart">
+      <h2>Quickstart</h2>
+      <p>Every request needs a token in the <code>Authorization</code> header. A staff member issues yours from the server:</p>
+      <div class="code-block">
+        <span class="lang">shell</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>php artisan api-clients:create "Client Website Name" --email=dev@client.com</pre>
+      </div>
+      <p>Then call any read endpoint:</p>
+      <div class="code-block">
+        <span class="lang">shell</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>curl https://school.example.com/api/v1/seminars \
+  -H "Authorization: Bearer &lt;token&gt;" \
+  -H "Accept: application/json"</pre>
+      </div>
+    </section>
+
+    <section class="doc-block" id="auth">
+      <h2>Authentication</h2>
+      <p>Tokens are issued per <em>client website</em>, not per staff user, and scoped to one or both abilities:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ability</th><th>Grants access to</th></tr></thead>
+          <tbody>
+            <tr><td><code>read</code></td><td>All <code>GET</code> endpoints below</td></tr>
+            <tr><td><code>enroll</code></td><td><code>POST /enrollments</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="mark">&#9888;</span>
+        <span>Call this API only from your website's own server — never from browser JavaScript. A token that reaches the browser can be read by anyone visiting the site. If your site is fully static with no backend of its own, talk to us before integrating; the write endpoint needs a different protection model in that case.</span>
+      </div>
+    </section>
+
+    <section class="doc-block" id="errors">
+      <h2>Errors</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>401</code></td><td>Missing or invalid token &mdash; <code>{"message":"Unauthenticated."}</code></td></tr>
+            <tr><td><code>403</code></td><td>Token is missing the required ability &mdash; <code>{"message":"Invalid ability provided."}</code></td></tr>
+            <tr><td><code>404</code></td><td>Resource not found (e.g. an unknown zip code)</td></tr>
+            <tr><td><code>422</code></td><td>Validation failed &mdash; see field errors below</td></tr>
+            <tr><td><code>429</code></td><td>Rate limit exceeded</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 class="sub">Validation error shape</h4>
+      <div class="code-block">
+        <span class="lang">json response &middot; 422</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"message"</span>: <span class="s">"The firstname field is required. (and 1 more error)"</span>,
+  <span class="k">"errors"</span>: {
+    <span class="k">"firstname"</span>: [<span class="s">"The firstname field is required."</span>],
+    <span class="k">"type"</span>: [<span class="s">"The selected type is invalid."</span>]
+  }
+}</pre>
+      </div>
+    </section>
+
+    <section class="doc-block" id="rate-limits">
+      <h2>Rate limits</h2>
+      <div class="stat-row">
+        <div class="stat-tile">
+          <div class="num">60<span> / min</span></div>
+          <div class="label">every <code>/api/v1/*</code> request, per token</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num">10<span> / min</span></div>
+          <div class="label"><code>POST /enrollments</code> specifically, on top of the general limit</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="lane-divider" />
+
+    <div class="group-heading" id="read-endpoints">
+      <h2>Read endpoints</h2>
+      <span class="ability-chip ability-read">ability: read</span>
+    </div>
+
+    <div class="plate" id="course-types">
+      <div class="plate-head">
+        <span class="verb-badge get">GET</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>course-types</span>
+      </div>
+      <p class="desc">The course types this site is allowed to offer. Pass the exact <code>value</code> as <code>type</code> when you submit an enrollment.</p>
+      <div class="code-block">
+        <span class="lang">json response &middot; 200</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"data"</span>: [
+    { <span class="k">"value"</span>: <span class="s">"Beginner Basic"</span>, <span class="k">"label"</span>: <span class="s">"Course A"</span> },
+    { <span class="k">"value"</span>: <span class="s">"Beginner Plus"</span>, <span class="k">"label"</span>: <span class="s">"Course B"</span> },
+    { <span class="k">"value"</span>: <span class="s">"Beginner Premium"</span>, <span class="k">"label"</span>: <span class="s">"Course C"</span> },
+    { <span class="k">"value"</span>: <span class="s">"Teen"</span>, <span class="k">"label"</span>: <span class="s">"Teen"</span> },
+    { <span class="k">"value"</span>: <span class="s">"BTW Only"</span>, <span class="k">"label"</span>: <span class="s">"LxL"</span> },
+    { <span class="k">"value"</span>: <span class="s">"Point Reduction"</span>, <span class="k">"label"</span>: <span class="s">"Point Reduction"</span> }
+  ]
+}</pre>
+      </div>
+    </div>
+
+    <div class="plate" id="classrooms">
+      <div class="plate-head">
+        <span class="verb-badge get">GET</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>classrooms</span>
+      </div>
+      <p class="desc">Active classroom locations and their public pricing.</p>
+      <div class="code-block">
+        <span class="lang">json response &middot; 200</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"data"</span>: [
+    {
+      <span class="k">"id"</span>: 2,
+      <span class="k">"name"</span>: <span class="s">"Dream Center"</span>,
+      <span class="k">"address"</span>: <span class="s">"111 Hillcrest Dr, Easley, SC 29640"</span>,
+      <span class="k">"phone"</span>: null,
+      <span class="k">"pricing"</span>: {
+        <span class="k">"teen_price"</span>: <span class="s">"300.00"</span>,
+        <span class="k">"ext_price"</span>: <span class="s">"400.00"</span>,
+        <span class="k">"adv_price"</span>: <span class="s">"500.00"</span>,
+        <span class="k">"lxl_price"</span>: <span class="s">"50.00"</span>,
+        <span class="k">"lxl_discount_price"</span>: <span class="s">"20.00"</span>,
+        <span class="k">"point_price"</span>: <span class="s">"65.00"</span>,
+        <span class="k">"permit_test_price"</span>: <span class="s">"10.00"</span>,
+        <span class="k">"road_test_price"</span>: <span class="s">"40.00"</span>,
+        <span class="k">"evaluation_price"</span>: null,
+        <span class="k">"instructor_course_price"</span>: null,
+        <span class="k">"hand_controls_price"</span>: null,
+        <span class="k">"insurance_price"</span>: null
+      }
+    }
+  ]
+}</pre>
+      </div>
+      <h4 class="sub">Pricing field &rarr; course</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Course</th></tr></thead>
+          <tbody>
+            <tr><td><code>teen_price</code></td><td>Beginner Basic (Course A)</td></tr>
+            <tr><td><code>ext_price</code></td><td>Beginner Plus (Course B)</td></tr>
+            <tr><td><code>adv_price</code></td><td>Beginner Premium (Course C)</td></tr>
+            <tr><td><code>lxl_price</code> / <code>lxl_discount_price</code></td><td>BTW Only / LxL</td></tr>
+            <tr><td><code>point_price</code></td><td>Point Reduction</td></tr>
+            <tr><td><code>permit_test_price</code>, <code>road_test_price</code>, <code>evaluation_price</code>, <code>instructor_course_price</code></td><td>Specialty courses (not publicly enrollable)</td></tr>
+            <tr><td><code>hand_controls_price</code>, <code>insurance_price</code></td><td>Add-ons</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="plate" id="seminars">
+      <div class="plate-head">
+        <span class="verb-badge get">GET</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>seminars</span>
+      </div>
+      <p class="desc">Open, upcoming classes only — already excludes cancelled, full, and past ones. Standard Laravel pagination, 15 per page.</p>
+      <h4 class="sub">Query parameters &middot; all optional</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>classroom_id</code></td><td>integer</td><td>Only classes at this classroom</td></tr>
+            <tr><td><code>class_type</code></td><td>string</td><td>Exact match on the class's type</td></tr>
+            <tr><td><code>page</code></td><td>integer</td><td>Page number</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 class="sub">Response &middot; 200</h4>
+      <div class="code-block">
+        <span class="lang">json</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"data"</span>: [
+    {
+      <span class="k">"id"</span>: 146,
+      <span class="k">"date"</span>: <span class="s">"2026-09-19T00:00:00-04:00"</span>,
+      <span class="k">"class_type"</span>: <span class="s">"Classroom Only"</span>,
+      <span class="k">"sale_price"</span>: null,
+      <span class="k">"classroom"</span>: { <span class="k">"id"</span>: 2, <span class="k">"name"</span>: <span class="s">"Dream Center"</span> }
+    }
+  ],
+  <span class="k">"links"</span>: { <span class="c">"...standard Laravel pagination links..."</span> },
+  <span class="k">"meta"</span>: { <span class="c">"...current_page, last_page, per_page, total..."</span> }
+}</pre>
+      </div>
+      <p class="desc" style="margin-top:14px;">The <code>id</code> here is the <code>seminar_id</code> you pass when enrolling a student into a specific class.</p>
+    </div>
+
+    <div class="plate" id="pickup-locations">
+      <div class="plate-head">
+        <span class="verb-badge get">GET</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>pickup-locations</span>
+      </div>
+      <p class="desc">Active pickup locations, for a "where should we pick you up" field on your form.</p>
+      <div class="code-block">
+        <span class="lang">json response &middot; 200</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{ <span class="k">"data"</span>: [ { <span class="k">"id"</span>: 1, <span class="k">"name"</span>: <span class="s">"North Campus"</span> } ] }</pre>
+      </div>
+    </div>
+
+    <div class="plate" id="zipcodes">
+      <div class="plate-head">
+        <span class="verb-badge get">GET</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>zipcodes/{zipcode}</span>
+      </div>
+      <p class="desc">City/state lookup for a 5-digit US zip code, for address autofill or validation. Returns <code>404</code> if unknown.</p>
+      <h4 class="sub">Path parameter</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th></tr></thead>
+          <tbody><tr><td><code>zipcode</code></td><td>integer</td><td>yes</td></tr></tbody>
+        </table>
+      </div>
+      <h4 class="sub">Response &middot; 200</h4>
+      <div class="code-block">
+        <span class="lang">json</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{ <span class="k">"data"</span>: { <span class="k">"zipcode"</span>: 29445, <span class="k">"city"</span>: <span class="s">"Summerville"</span>, <span class="k">"state"</span>: <span class="s">"SC"</span> } }</pre>
+      </div>
+    </div>
+
+    <hr class="lane-divider" />
+
+    <div class="group-heading" id="write-endpoint">
+      <h2>Write endpoint</h2>
+      <span class="ability-chip ability-enroll">ability: enroll</span>
+    </div>
+
+    <div class="plate" id="enrollments">
+      <div class="plate-head">
+        <span class="verb-badge post">POST</span>
+        <span class="plate-path"><span class="base">/api/v1/</span>enrollments</span>
+      </div>
+      <p class="desc">Creates a new student record with status <b>Inquired</b> &mdash; a pending lead, not a fully enrolled or paid student. Staff complete the enrollment (contract, medical intake, payment) from the admin app; nothing further happens automatically after this call. If <code>seminar_id</code> is given, the student is attached to that class immediately, using its current <code>sale_price</code> as tuition.</p>
+      <div class="callout">
+        <span class="mark">10 / min</span>
+        <span>This endpoint has its own tighter rate limit, on top of the general 60/min &mdash; see <a href="#rate-limits">Rate limits</a>.</span>
+      </div>
+
+      <h4 class="sub">Required fields</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Rules</th></tr></thead>
+          <tbody>
+            <tr><td><code>firstname</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>lastname</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>type</code></td><td>string</td><td>one of the <code>value</code>s from <a href="#course-types">GET /course-types</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="sub">Optional fields</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Rules / notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>middlename</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>suffix</code></td><td>string</td><td>max 50 &mdash; "Jr.", "III"</td></tr>
+            <tr><td><code>goes_by</code></td><td>string</td><td>max 255, preferred name</td></tr>
+            <tr><td><code>dob</code></td><td>date</td><td>e.g. <code>2009-05-01</code></td></tr>
+            <tr><td><code>gender</code></td><td>string</td><td><code>male</code>, <code>female</code>, <code>other</code>, <code>prefer not to say</code></td></tr>
+            <tr><td><code>phone</code></td><td>string</td><td>exactly 10 digits, no punctuation</td></tr>
+            <tr><td><code>secondary_phone</code></td><td>string</td><td>exactly 10 digits</td></tr>
+            <tr><td><code>student_phone</code></td><td>string</td><td>exactly 10 digits</td></tr>
+            <tr><td><code>email</code></td><td>string</td><td>valid email, max 255</td></tr>
+            <tr><td><code>email_student</code></td><td>string</td><td>valid email, max 255</td></tr>
+            <tr><td><code>street</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>street1</code></td><td>string</td><td>max 255, apt/suite/unit</td></tr>
+            <tr><td><code>zip_id</code></td><td>integer</td><td>must be a known zip &mdash; see <a href="#zipcodes">GET /zipcodes</a></td></tr>
+            <tr><td><code>neighborhood</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>parent_name</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>parent_relationship</code></td><td>string</td><td>max 255 &mdash; "mother", "father", "guardian"&hellip;</td></tr>
+            <tr><td><code>parent_name_alternate</code></td><td>string</td><td>max 255, second parent/guardian</td></tr>
+            <tr><td><code>parent_alternate_relationship</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>guardian_2_email</code></td><td>string</td><td>valid email, max 255</td></tr>
+            <tr><td><code>high_school</code></td><td>string</td><td>max 255</td></tr>
+            <tr><td><code>pickup_location_id</code></td><td>integer</td><td>id from <a href="#pickup-locations">GET /pickup-locations</a></td></tr>
+            <tr><td><code>home_pickup</code></td><td>boolean</td><td>whether home pickup is requested</td></tr>
+            <tr><td><code>seminar_id</code></td><td>integer</td><td>id from <a href="#seminars">GET /seminars</a>; must still be open when processed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="desc">Not accepted: SSN, permit number/issue/renewal dates, drive time, instructor assignment, zone, status, username &mdash; all staff-managed after intake.</p>
+
+      <h4 class="sub">Example request</h4>
+      <div class="code-block">
+        <span class="lang">json request</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"firstname"</span>: <span class="s">"Jane"</span>,
+  <span class="k">"lastname"</span>: <span class="s">"Doe"</span>,
+  <span class="k">"dob"</span>: <span class="s">"2009-05-01"</span>,
+  <span class="k">"email"</span>: <span class="s">"parent@example.com"</span>,
+  <span class="k">"phone"</span>: <span class="s">"8435551234"</span>,
+  <span class="k">"type"</span>: <span class="s">"Teen"</span>,
+  <span class="k">"street"</span>: <span class="s">"123 Main St"</span>,
+  <span class="k">"zip_id"</span>: 29445,
+  <span class="k">"seminar_id"</span>: 146
+}</pre>
+      </div>
+
+      <h4 class="sub">Response &middot; 201 Created</h4>
+      <div class="code-block">
+        <span class="lang">json</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>{
+  <span class="k">"data"</span>: {
+    <span class="k">"id"</span>: 109690,
+    <span class="k">"confirmation_number"</span>: <span class="s">"SC109690"</span>,
+    <span class="k">"firstname"</span>: <span class="s">"Jane"</span>,
+    <span class="k">"lastname"</span>: <span class="s">"Doe"</span>,
+    <span class="k">"status"</span>: <span class="s">"Inquired"</span>,
+    <span class="k">"type"</span>: <span class="s">"Teen"</span>,
+    <span class="k">"seminar"</span>: {
+      <span class="k">"id"</span>: 146,
+      <span class="k">"date"</span>: <span class="s">"2026-09-19T00:00:00-04:00"</span>,
+      <span class="k">"classroom"</span>: <span class="s">"Dream Center"</span>
+    }
+  }
+}</pre>
+      </div>
+      <p class="desc"><code>seminar</code> is <code>null</code> when no <code>seminar_id</code> was submitted. Show <code>confirmation_number</code> to the student/parent &mdash; it's what they'll reference in support requests.</p>
+
+      <h4 class="sub">Error cases</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td><code>422</code></td><td>Missing required field, invalid <code>type</code>, or an unknown <code>zip_id</code> / <code>pickup_location_id</code> / <code>seminar_id</code></td></tr>
+            <tr><td><code>422</code></td><td><code>seminar_id</code> refers to a class that's now full or cancelled &mdash; error attached to the <code>seminar_id</code> field: <em>"This class is no longer available for enrollment."</em></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="doc-footer">Enrollment API &middot; v1 &middot; questions about integrating your site go to the school's development contact.</footer>
+
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      var text = pre.innerText;
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = original; }, 1400);
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } catch (e) {}
+    });
+  });
+
+  (function () {
+    var select = document.getElementById('jumpSelect');
+    if (select) {
+      select.addEventListener('change', function () {
+        var el = document.querySelector(select.value);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    }
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar a[data-nav]'));
+    var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    if (!targets.length) { return; }
+
+    var setActive = function (id) {
+      links.forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    };
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { setActive(entry.target.id); }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+    targets.forEach(function (t) { observer.observe(t); });
+  })();
+</script>

@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Zipcode;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Zipcode>
+ * @extends Factory<Zipcode>
  */
 class ZipcodeFactory extends Factory
 {
@@ -17,7 +18,9 @@ class ZipcodeFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'zipcode' => fake()->unique()->numberBetween(10000, 99999),
+            'city' => fake()->city(),
+            'state' => fake()->stateAbbr(),
         ];
     }
 }

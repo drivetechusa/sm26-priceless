@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\PickupLocation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PickupLocation>
+ * @extends Factory<PickupLocation>
  */
 class PickupLocationFactory extends Factory
 {
@@ -17,7 +18,9 @@ class PickupLocationFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->company().' Pickup',
+            'address' => fake()->address(),
+            'active' => true,
         ];
     }
 }
