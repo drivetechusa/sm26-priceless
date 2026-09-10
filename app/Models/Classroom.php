@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\ClassroomFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Classroom extends Model
 {
-    /** @use HasFactory<\Database\Factories\ClassroomFactory> */
+    /** @use HasFactory<ClassroomFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -57,7 +58,11 @@ class Classroom extends Model
 
     public function getAddressAttribute()
     {
-        return "{$this->street}, {$this->zipcode->city}, {$this->zipcode->state} {$this->zipcode->zipcode}";
+        if ($this->zipcode instanceof Zipcode) {
+            return "{$this->street}, {$this->zipcode->city}, {$this->zipcode->state} {$this->zipcode->zipcode}";
+        }
+
+        return $this->street;
     }
 
     public function scopeActive($query)

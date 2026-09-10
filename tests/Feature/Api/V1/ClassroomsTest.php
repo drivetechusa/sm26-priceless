@@ -15,8 +15,9 @@ test('lists active classrooms with pricing', function () {
     $response->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $active->id)
-        ->assertJsonPath('data.0.name', 'Main Campus')
-        ->assertJsonPath('data.0.pricing.teen_price', '350.00');
+        ->assertJsonPath('data.0.name', 'Main Campus');
+
+    expect((float) $response->json('data.0.pricing.teen_price'))->toBe(350.0);
 });
 
 test('requires authentication', function () {

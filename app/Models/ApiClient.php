@@ -3,14 +3,16 @@
 namespace App\Models;
 
 use Database\Factories\ApiClientFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Sanctum\HasApiTokens;
 
-class ApiClient extends Model
+class ApiClient extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<ApiClientFactory> */
-    use HasApiTokens, HasFactory;
+    use Authenticatable, HasApiTokens, HasFactory;
 
     protected $fillable = [
         'name',

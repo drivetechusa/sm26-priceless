@@ -43,7 +43,7 @@ test('attaches the student to the chosen open seminar', function () {
     $response->assertCreated()->assertJsonPath('data.seminar.id', $seminar->id);
 
     $student = Student::firstWhere('firstname', 'Jane');
-    expect($student->seminars()->where('seminars.id', $seminar->id)->exists())->toBeTrue();
+    expect($student->seminars()->where('classes.id', $seminar->id)->exists())->toBeTrue();
 });
 
 test('rejects enrollment into a full seminar', function () {
