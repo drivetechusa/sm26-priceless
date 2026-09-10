@@ -2,17 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ExcludesSandboxSeminarsScope;
+use Database\Factories\SeminarFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Seminar extends Model
 {
-    /** @use HasFactory<\Database\Factories\SeminarFactory> */
+    /** @use HasFactory<SeminarFactory> */
     use HasFactory;
 
     protected $table = 'classes';
 
-    protected $fillable = ['classroom_id', 'employee_id', 'date', 'full','class_type','cancelled','add_info','sale_price'];
+    protected $fillable = ['classroom_id', 'employee_id', 'date', 'full', 'class_type', 'cancelled', 'add_info', 'sale_price'];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ExcludesSandboxSeminarsScope);
+    }
 
     public function casts()
     {
@@ -40,7 +47,7 @@ class Seminar extends Model
 
     public function students()
     {
-        return $this->belongsToMany(Student::class, 'seminar_student')->using(SeminarStudent::class)->withPivot('level','discount','tuition')->orderBy('lastname','asc');
+        return $this->belongsToMany(Student::class, 'seminar_student')->using(SeminarStudent::class)->withPivot('level', 'discount', 'tuition')->orderBy('lastname', 'asc');
     }
 
     public function beginnerStudents()
@@ -50,26 +57,20 @@ class Seminar extends Model
 
     public function getEmailsAttribute(): array
     {
-        $emails = array();
-        foreach ($this->students as $student)
-        {
-            if (!in_array($student->email, $emails))
-            {
+        $emails = [];
+        foreach ($this->students as $student) {
+            if (! in_array($student->email, $emails)) {
                 $emails[] = $student->email;
             }
-            if (!in_array($student->guardian_2_email, $emails))
-            {
+            if (! in_array($student->guardian_2_email, $emails)) {
                 $emails[] = $student->guardian_2_email;
             }
-            if (!in_array($student->email_student, $emails))
-            {
+            if (! in_array($student->email_student, $emails)) {
                 $emails[] = $student->email_student;
             }
         }
-        //$filtered = $emails->filter()->unique();
+        // $filtered = $emails->filter()->unique();
 
         return array_filter($emails);
     }
-
-
 }

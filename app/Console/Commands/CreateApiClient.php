@@ -12,7 +12,7 @@ class CreateApiClient extends Command
      *
      * @var string
      */
-    protected $signature = 'api-clients:create {name : The client website\'s display name} {--email= : Contact email for the client}';
+    protected $signature = 'api-clients:create {name : The client website\'s display name} {--email= : Contact email for the client} {--sandbox : Scope this token to the sandbox school\'s fixture data only}';
 
     /**
      * The console command description.
@@ -30,11 +30,13 @@ class CreateApiClient extends Command
             'name' => $this->argument('name'),
             'contact_email' => $this->option('email'),
             'active' => true,
+            'sandbox' => $this->option('sandbox'),
         ]);
 
         $token = $client->createToken($client->name, ['read', 'enroll']);
 
-        $this->info("API client #{$client->id} ({$client->name}) created.");
+        $kind = $client->sandbox ? 'sandbox ' : '';
+        $this->info("API client #{$client->id} ({$client->name}) created as a {$kind}client.");
         $this->newLine();
         $this->warn('Store this token now — it will not be shown again:');
         $this->line($token->plainTextToken);

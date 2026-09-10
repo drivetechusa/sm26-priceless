@@ -4,22 +4,24 @@ namespace App\Models;
 
 use App\Enums\StudentStatus;
 use App\Enums\StudentTypes;
-use App\Livewire\Forms\SeminarForm;
+use App\Models\Scheduler\Zone;
+use App\Models\Scopes\ExcludesSandboxScope;
 use Carbon\Carbon;
+use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
-    /** @use HasFactory<\Database\Factories\StudentFactory> */
+    /** @use HasFactory<StudentFactory> */
     use HasFactory;
 
     protected $fillable = [
-        'stu_web_id', 'school_id','firstname','middlename','lastname','suffix','street','street1','zip_id', 'phone','secondary_phone',
-        'email', 'dob','status','type','date_started','date_completed','permit_number', 'issue_date','renewal_date', 'zone_id','home_pickup',
-        'ssn', 'username', 'drive_time_purchased','drive_time_completed','permit_verified','contract','high_school','email_student','parent_name',
-        'parent_name_alternate', 'student_phone','gender','goes_by','pickup_location_id','guardian_2_email','neighborhood','instructor_id','parent_relationship',
-        'parent_alternate_relationship'
+        'stu_web_id', 'school_id', 'firstname', 'middlename', 'lastname', 'suffix', 'street', 'street1', 'zip_id', 'phone', 'secondary_phone',
+        'email', 'dob', 'status', 'type', 'date_started', 'date_completed', 'permit_number', 'issue_date', 'renewal_date', 'zone_id', 'home_pickup',
+        'ssn', 'username', 'drive_time_purchased', 'drive_time_completed', 'permit_verified', 'contract', 'high_school', 'email_student', 'parent_name',
+        'parent_name_alternate', 'student_phone', 'gender', 'goes_by', 'pickup_location_id', 'guardian_2_email', 'neighborhood', 'instructor_id', 'parent_relationship',
+        'parent_alternate_relationship',
     ];
 
     public function casts()
@@ -33,13 +35,15 @@ class Student extends Model
             'issue_date' => 'date',
             'renewal_date' => 'date',
             'permit_verified' => 'boolean',
-            'contract' => 'boolean'
+            'contract' => 'boolean',
         ];
     }
 
     protected static function boot()
     {
         parent::boot();
+
+        static::addGlobalScope(new ExcludesSandboxScope);
 
         static::deleting(function ($student) {
             $student->lessons()->delete();
@@ -54,16 +58,18 @@ class Student extends Model
     public function getFullNameAttribute()
     {
         $name = $this->lastname;
-        $this->suffix ? $name = $name . ' ' . $this->suffix : $name;
-        $name = $name . ', ' . $this->firstname;
-        $this->middlename ? $name = $name . ' ' . $this->middlename : $name;
+        $this->suffix ? $name = $name.' '.$this->suffix : $name;
+        $name = $name.', '.$this->firstname;
+        $this->middlename ? $name = $name.' '.$this->middlename : $name;
+
         return strtoupper($name);
     }
 
     public function getAddressAttribute()
     {
         $address = $this->street;
-        $this->street1 ? $address = $address . ', ' . $this->street1 : $address;
+        $this->street1 ? $address = $address.', '.$this->street1 : $address;
+
         return $address;
     }
 
@@ -79,7 +85,7 @@ class Student extends Model
 
     public function getDobAgeAttribute()
     {
-        if ($this->dob instanceof \Carbon\Carbon) {
+        if ($this->dob instanceof Carbon) {
             return "{$this->dob->format('m/d/Y')} ({$this->dob->age})";
         } else {
             return 'Date of birth not found';
@@ -88,7 +94,7 @@ class Student extends Model
 
     public function getStartDateAttribute()
     {
-        if ($this->date_started instanceof \Carbon\Carbon) {
+        if ($this->date_started instanceof Carbon) {
             return "{$this->date_started->format('m/d/Y')}";
         } else {
             return '';
@@ -97,7 +103,7 @@ class Student extends Model
 
     public function getCompletedDateAttribute()
     {
-        if ($this->date_completed instanceof \Carbon\Carbon) {
+        if ($this->date_completed instanceof Carbon) {
             return "{$this->date_completed->format('m/d/Y')}";
         } else {
             return '';
@@ -106,7 +112,7 @@ class Student extends Model
 
     public function getDateIssuedAttribute()
     {
-        if ($this->issue_date instanceof \Carbon\Carbon) {
+        if ($this->issue_date instanceof Carbon) {
             return "{$this->issue_date->format('m/d/Y')}";
         } else {
             return '';
@@ -115,8 +121,9 @@ class Student extends Model
 
     public function getEligibleDateAttribute()
     {
-        if ($this->issue_date instanceof \Carbon\Carbon) {
-            $eligible = clone($this->issue_date)->addDays(181);
+        if ($this->issue_date instanceof Carbon) {
+            $eligible = clone ($this->issue_date)->addDays(181);
+
             return "{$eligible->format('m/d/Y')}";
         } else {
             return '';
@@ -140,14 +147,13 @@ class Student extends Model
 
     public function seminars()
     {
-        return $this->belongsToMany(Seminar::class, 'seminar_student')->using(SeminarStudent::class)->withPivot('level','discount','tuition')->orderBy('date', 'desc');
+        return $this->belongsToMany(Seminar::class, 'seminar_student')->using(SeminarStudent::class)->withPivot('level', 'discount', 'tuition')->orderBy('date', 'desc');
     }
 
     public function lessons()
     {
         return $this->hasMany(Lesson::class);
     }
-
 
     public function Zipcode()
     {
@@ -171,7 +177,7 @@ class Student extends Model
 
     public function getNotificationEmailsAttribute($value)
     {
-        $emails = array();
+        $emails = [];
         if ($this->email_student) {
             array_push($emails, $this->email_student);
         }
@@ -184,6 +190,7 @@ class Student extends Model
 
         return array_unique($emails);
     }
+
     public function getDisplayNameAttribute()
     {
         return "{$this->lastname}, {$this->firstname}";
@@ -193,14 +200,15 @@ class Student extends Model
     {
         return $this->dob->age;
     }
+
     public function getDisplayCompletionDateAttribute()
     {
         return optional($this->date_completed)->format('m/d/y') ?: '';
     }
+
     public function getContractNameAttribute()
     {
-        if (!empty($this->middlename))
-        {
+        if (! empty($this->middlename)) {
             return "{$this->firstname} {$this->lastname} {$this->suffix}";
         } else {
             return "{$this->firstname} {$this->middlename} {$this->lastname} {$this->suffix}";
@@ -217,12 +225,13 @@ class Student extends Model
     {
         $payments = $this->payments()->sum('amount');
         $charges = $this->charges()->sum('amount');
+
         return $charges - $payments;
     }
 
     public function scheduledLessons()
     {
-        return $this->hasMany(\App\Models\Scheduler\Lesson::class, 'student_id', 'stu_web_id')->where('complete', false)->orderBy('start_time', 'asc');
+        return $this->hasMany(Scheduler\Lesson::class, 'student_id', 'stu_web_id')->where('complete', false)->orderBy('start_time', 'asc');
     }
 
     public function ascLessons()
@@ -237,7 +246,7 @@ class Student extends Model
 
     public function zone()
     {
-        return $this->belongsTo(\App\Models\Scheduler\Zone::class);
+        return $this->belongsTo(Zone::class);
     }
 
     public function tpts()

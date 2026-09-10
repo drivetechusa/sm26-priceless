@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\School;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\School>
+ * @extends Factory<School>
  */
 class SchoolFactory extends Factory
 {
@@ -17,7 +18,9 @@ class SchoolFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->city().' Driving School',
+            'active' => true,
+            'is_sandbox' => false,
         ];
     }
 }

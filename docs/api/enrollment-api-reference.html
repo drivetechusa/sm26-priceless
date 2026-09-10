@@ -444,6 +444,7 @@
       <span class="eyebrow">Start here</span>
       <a href="#quickstart" data-nav>Quickstart</a>
       <a href="#auth" data-nav>Authentication</a>
+      <a href="#sandbox" data-nav>Sandbox mode</a>
       <a href="#errors" data-nav>Errors</a>
       <a href="#rate-limits" data-nav>Rate limits</a>
     </div>
@@ -466,6 +467,7 @@
     <select id="jumpSelect" aria-label="Jump to section">
       <option value="#quickstart">Quickstart</option>
       <option value="#auth">Authentication</option>
+      <option value="#sandbox">Sandbox mode</option>
       <option value="#errors">Errors</option>
       <option value="#rate-limits">Rate limits</option>
       <option value="#course-types">GET &middot; Course types</option>
@@ -524,6 +526,32 @@
         <span class="mark">&#9888;</span>
         <span>Call this API only from your website's own server — never from browser JavaScript. A token that reaches the browser can be read by anyone visiting the site. If your site is fully static with no backend of its own, talk to us before integrating; the write endpoint needs a different protection model in that case.</span>
       </div>
+    </section>
+
+    <section class="doc-block" id="sandbox">
+      <h2>Sandbox mode</h2>
+      <p>While you're building your integration, ask for a sandbox token instead of a production one:</p>
+      <div class="code-block">
+        <span class="lang">shell</span>
+        <button class="copy-btn" type="button">Copy</button>
+        <pre>php artisan api-clients:create "Client Website Name (Sandbox)" --sandbox</pre>
+      </div>
+      <p class="desc">A sandbox token works exactly like a normal one, with one difference: every endpoint is scoped to a dedicated fixture "Sandbox" school instead of real data.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Sandbox behavior</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /classrooms</code>, <code>GET /seminars</code></td><td>Return only the sandbox classroom and its sample seminars — stable pricing, always open, never real data</td></tr>
+            <tr><td><code>POST /enrollments</code></td><td>Creates a real, inspectable <code>Student</code> row that's invisible everywhere in the admin app; can only attach to a sandbox <code>seminar_id</code> &mdash; a real one fails with <code>404</code>, same as one that doesn't exist</td></tr>
+            <tr><td><code>course-types</code>, <code>pickup-locations</code>, <code>zipcodes</code></td><td>Identical for every token &mdash; that reference data isn't school-specific</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <span class="mark">7 days</span>
+        <span>Sandbox enrollments are deleted automatically after 7 days, so test data doesn't need manual cleanup &mdash; don't rely on one persisting long-term.</span>
+      </div>
+      <p class="desc">A sandbox and a production token are otherwise indistinguishable from your code's point of view: same base URL, same request/response shapes, same abilities. Point your integration at a sandbox token during development and swap in a production token when you go live.</p>
     </section>
 
     <section class="doc-block" id="errors">

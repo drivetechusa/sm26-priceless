@@ -17,11 +17,12 @@ return [
     'logo_style' => env('LOGO_STYLE', 'circle'),
     'default_school_id' => env('DEFAULT_SCHOOL_ID', 1),
     'default_school_scheduler_id' => env('DEFAULT_SCHOOL_SCHEDULER_ID', 1),
-    'school_state' => env('STATE' , 'SC'),
+    'school_state' => env('STATE', 'SC'),
     'certificate_name' => env('CERTIFICATE_NAME', ''),
     'username_prefix' => env('USERNAME_PREFIX', 'SC'),
     'classroom_start_time' => env('CLASS_START_TIME', '09:00'),
     'classroom_end_time' => env('CLASS_END_TIME', '17:00'),
+    'sandbox_retention_days' => env('SANDBOX_RETENTION_DAYS', 7),
 
     /*
     |--------------------------------------------------------------------------

@@ -21,6 +21,12 @@ class ApiClientFactory extends Factory
             'name' => fake()->company().' Website',
             'contact_email' => fake()->companyEmail(),
             'active' => true,
+            'sandbox' => false,
         ];
+    }
+
+    public function sandbox(): static
+    {
+        return $this->state(['sandbox' => true]);
     }
 }

@@ -6,6 +6,9 @@ use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\EnrollStudentRequest;
 use App\Http\Resources\Api\V1\EnrollmentResource;
+use App\Models\School;
+use App\Models\Scopes\ExcludesSandboxScope;
+use App\Models\Scopes\ExcludesSandboxSeminarsScope;
 use App\Models\Seminar;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
@@ -16,9 +19,11 @@ class EnrollmentController extends Controller
 {
     public function store(EnrollStudentRequest $request): JsonResponse
     {
-        $student = DB::transaction(function () use ($request) {
+        $isSandbox = $request->user()->sandbox;
+
+        $student = DB::transaction(function () use ($request, $isSandbox) {
             $student = Student::create($request->safe()->except('seminar_id') + [
-                'school_id' => config('app.default_school_id'),
+                'school_id' => $isSandbox ? School::sandboxId() : config('app.default_school_id'),
                 'status' => StudentStatus::INQUIRED,
             ]);
 
@@ -26,7 +31,14 @@ class EnrollmentController extends Controller
             $student->save();
 
             if ($seminarId = $request->validated('seminar_id')) {
-                $seminar = Seminar::whereKey($seminarId)->lockForUpdate()->firstOrFail();
+                $seminarQuery = Seminar::whereKey($seminarId)->lockForUpdate();
+
+                if ($isSandbox) {
+                    $seminarQuery->withoutGlobalScope(ExcludesSandboxSeminarsScope::class)
+                        ->whereHas('classroom', fn ($q) => $q->withoutGlobalScope(ExcludesSandboxScope::class)->where('school_id', School::sandboxId()));
+                }
+
+                $seminar = $seminarQuery->firstOrFail();
 
                 if ($seminar->cancelled || $seminar->full) {
                     throw ValidationException::withMessages([
@@ -43,8 +55,18 @@ class EnrollmentController extends Controller
             return $student;
         });
 
-        return (new EnrollmentResource($student->load('seminars.classroom')))
-            ->response()
-            ->setStatusCode(201);
+        $student->load(['seminars' => function ($query) use ($isSandbox) {
+            if ($isSandbox) {
+                $query->withoutGlobalScope(ExcludesSandboxSeminarsScope::class);
+            }
+
+            $query->with(['classroom' => function ($classroomQuery) use ($isSandbox) {
+                if ($isSandbox) {
+                    $classroomQuery->withoutGlobalScope(ExcludesSandboxScope::class);
+                }
+            }]);
+        }]);
+
+        return (new EnrollmentResource($student))->response()->setStatusCode(201);
     }
 }

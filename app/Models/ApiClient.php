@@ -18,12 +18,14 @@ class ApiClient extends Model implements AuthenticatableContract
         'name',
         'contact_email',
         'active',
+        'sandbox',
     ];
 
     public function casts(): array
     {
         return [
             'active' => 'boolean',
+            'sandbox' => 'boolean',
         ];
     }
 }
